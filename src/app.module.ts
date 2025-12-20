@@ -1,12 +1,13 @@
 import { Module } from '@nestjs/common';
-import { WeatherService } from './application/services/weather.service';
-import { ApplicationModule } from './application/application.module';
 import { PresentationModule } from './presentation/presentation.module';
+import { WeatherService } from './application/services/weather.service';
 import { WeatherController } from './presentation/controllers/weather/weather.controller';
 
 @Module({
-  imports: [ApplicationModule, PresentationModule],
+  imports: [PresentationModule],
   controllers: [WeatherController],
-  providers: [WeatherService],
+  providers: [
+    WeatherService,
+  ],
 })
 export class AppModule {}
