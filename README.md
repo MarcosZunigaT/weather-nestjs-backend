@@ -1,98 +1,108 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
-
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
-
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
-
 ## Description
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
-## Project setup
+# weather-nestjs-backend
 
-```bash
-$ npm install
+Proyecto ejemplo en NestJS que expone un endpoint para consultar el clima. Implementa una arquitectura tipo "Ports & Adapters" (hexagonal) con capas separadas: `presentation`, `application` e `infraestructure`.
+
+## Qué hace
+
+La API ofrece un endpoint HTTP GET `/api/v1/weather?city=<ciudad>` que devuelve un DTO con los datos de clima. La llamada real al servicio externo se delega a un adaptador (`WeatherApiAdapter`) que implementa el puerto `WEATHER_API_PORT`.
+
+## Arquitectura
+
+- Presentation: controladores y DTOs (exposición HTTP).
+- Application: lógica de dominio / servicios, puertos (interfaces) y modelos.
+- Infraestructure: adaptadores (implementaciones concretas, p. ej. llamadas HTTP a APIs externas).
+
+Esta separación permite probar la lógica de negocio sin dependencias externas y sustituir adaptadores fácilmente.
+
+## Árbol de archivos (foco en la arquitectura)
+
+```
+src/
+├─ main.ts                  # arranque de la app (carga .env)
+├─ app.module.ts            # módulo raíz
+├─ application/             # capa de aplicación / dominio
+│  ├─ application.module.ts
+│  ├─ ports/
+│  │  └─ weather-api.port.ts    # token + interface (Puerto)
+│  ├─ services/
+│  │  └─ weather.service.ts     # Servicio que usa el puerto
+  │  └─ models/
+│     └─ weather-data.model.ts  # modelo de datos interno
+├─ presentation/            # capa de presentación (HTTP)
+│  ├─ presentation.module.ts
+│  ├─ controllers/
+│  │  └─ weather.controller.ts
+│  └─ dtos/
+│     ├─ weather-response.dto.ts
+│     └─ api-error-response.dto.ts
+└─ infraestructure/         # adaptadores / implementaciones concretas
+   ├─ infraestructure.module.ts
+   └─ adapters/
+      └─ weather-api.adapter.ts   # implementa llamadas a la API externa
 ```
 
-## Compile and run the project
+## Variables de entorno
 
-```bash
-# development
-$ npm run start
+Crear un archivo `.env` en la raíz con al menos:
 
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+```
+WEATHER_API_KEY=tu_api_key
+WEATHER_API_URL=https://api.openweathermap.org/data/2.5/weather
+PORT=3000
 ```
 
-## Run tests
+El proyecto carga `dotenv` desde `src/main.ts` (`import 'dotenv/config'`).
+
+## Comandos relevantes
+
+- Crear proyecto (opcional, usado originalmente):
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npx @nestjs/cli new weather-nestjs-backend
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+- Instalar dependencias:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm install
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+- Instalar dependencias adicionales utilizadas en este proyecto:
 
-## Resources
+```bash
+npm install dotenv axios class-validator class-transformer
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+- Ejecutar en modo desarrollo (watch):
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+```bash
+npm run start:dev
+```
 
-## Support
+- Ejecutar en un puerto específico (ejemplo `3001`):
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+```bash
+PORT=3001 npm run start:dev
+```
 
-## Stay in touch
+- Ejecutar tests unitarios:
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+```bash
+npm test
+```
 
-## License
+- Construir para producción:
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+```bash
+npm run build
+npm run start:prod
+```
+
+## Notas sobre pruebas
+
+- Jest está configurado para resolver imports con alias `src/*` mediante `moduleNameMapper` en `package.json`.
+- Las pruebas unitarias cubren el `WeatherService` y el `WeatherController` y se pueden ejecutar con `npm test`.
