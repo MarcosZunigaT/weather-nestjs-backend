@@ -1,11 +1,15 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from "@nestjs/common";
+import { WEATHER_API_PORT } from "../ports/weather-api.port";
+import type { WeatherApiPort } from "../ports/weather-api.port";
+import { WeatherResponseDto } from "src/presentation/dtos/weather-response.dto";
 
 @Injectable()
 export class WeatherService {
-
-  constructor() {
-  }
-  async getWeather(city: string): Promise<string> {
-    return `El clima en ${city} es soleado.`;
+  constructor(
+    @Inject(WEATHER_API_PORT)
+    private readonly weatherApi: WeatherApiPort
+  ) {}
+  async getWeather(city: string): Promise<WeatherResponseDto> {
+    return this.weatherApi.getWeather(city);
   }
 }
